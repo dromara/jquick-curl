@@ -33,7 +33,7 @@
 ⭐ 本项目已被 [Awesome Java](https://github.com/akullpp/awesome-java) 列表收录。
 
 <p align="center">
-  <img src="src/main/resources/static/jquick-curl-demo.svg" width="880" alt="jquick-curl 演示：XML 配置 curl 命令 → 变量替换 → if 条件渲染 → JSON POST → 响应报文 → 零注解调用" />
+  <img src="src/main/resources/static/jquick-curl-demo.gif" width="880" alt="jquick-curl 演示：引入 Maven 依赖 → 创建 GET 请求 → 添加请求头与参数 → 发送请求 → 展示响应状态码与响应体" />
 </p>
 
 ## 特性
