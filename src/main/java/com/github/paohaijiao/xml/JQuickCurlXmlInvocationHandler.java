@@ -22,6 +22,7 @@ import com.github.paohaijiao.enums.JLogLevel;
 import com.github.paohaijiao.exception.JAntlrExecutionException;
 import com.github.paohaijiao.executor.JQuickCurlExecutor;
 import com.github.paohaijiao.factory.JCurlResultFactory;
+import com.github.paohaijiao.i18n.JCurlI18n;
 import com.github.paohaijiao.model.JResult;
 import com.github.paohaijiao.param.JContext;
 import com.github.paohaijiao.responseBody.JQuickCurlResponseBody;
@@ -53,18 +54,18 @@ public class JQuickCurlXmlInvocationHandler extends JQuickXmlInvocationHandler {
     protected Object loadResult(String curlCommand, JContext context, Method method, Object[] args) {
         JQuickCurlConfig config=JQuickCurlConfig.getInstance();
         JQuickCurlExecutor executor = new JQuickCurlExecutor(context,config);
-        executor.addErrorListener(error -> {String message=String.format("Failed: Line %d:%d - %s%n",  error.getLine(), error.getCharPosition(), error.getMessage());console.log(JLogLevel.ERROR,message);});
+        executor.addErrorListener(error -> {String message=JCurlI18n.get("error.parse.failed.line", error.getLine(), error.getCharPosition(), error.getMessage());console.log(JLogLevel.ERROR,message);});
         try {
             String curlString=replaceVariables(curlCommand,context);
             console.info("curl req:"+curlString);
             JQuickCurlResponseBody raw = executor.execute(curlString);
-            console.info("result:"+raw);
+            console.info(JCurlI18n.get("log.result", raw));
             JQuickCurlResponseConvert convert=new JQuickCurlResponseConvert();
             return convert.convertResponse(raw,method);
         } catch (JAntlrExecutionException e) {
-            console.error("Curl execution error", e);
+            console.error(JCurlI18n.get("error.curl.execution"), e);
             e.getErrors().forEach(err ->{
-                console.info(" - " + err.getMessage());
+                console.info(JCurlI18n.get("error.parse.detail", err.getMessage()));
             });
         }
         return null;
@@ -77,7 +78,7 @@ public class JQuickCurlXmlInvocationHandler extends JQuickXmlInvocationHandler {
             JTypeReference<?> typeReference = createTypeReference(genericReturnType);
             return JCurlResultFactory.convertResponse(rawResult, typeReference);
         } catch (Exception e) {
-            console.error("Failed to convert result using JCurlResultFactory, fallback to basic conversion", e);
+            console.error(JCurlI18n.get("error.convert.fallback"), e);
         }
         return null;
     }
