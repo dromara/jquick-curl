@@ -18,6 +18,7 @@ package com.github.paohaijiao.interceptor;
 import com.github.paohaijiao.console.JConsole;
 import com.github.paohaijiao.enums.JCurlLevelLog;
 import com.github.paohaijiao.enums.JLogLevel;
+import com.github.paohaijiao.i18n.JCurlI18n;
 import com.github.paohaijiao.util.HttpUtil;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.*;
@@ -63,54 +64,54 @@ public class JLoggingInterceptor implements Interceptor {
         try {
             response = chain.proceed(request);
         } catch (Exception e) {
-            console.error("<-- HTTP FAILED: " , e);
+            console.error(JCurlI18n.get("log.http.failed"), e);
             throw e;
         }
         long tookMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startNs);
-        console.log(JLogLevel.INFO,"\"chain response: "+tookMs+" ms\",");
-        console.log(JLogLevel.INFO,"\"chain response: "+response+" \",");
+        console.log(JLogLevel.INFO, JCurlI18n.get("log.chain.response.time", tookMs));
+        console.log(JLogLevel.INFO, JCurlI18n.get("log.chain.response", response));
         return response;
     }
     private void logRequest(Request request) throws IOException {
-        console.log(JLogLevel.INFO,"current url is:"+request.url());
+        console.log(JLogLevel.INFO, JCurlI18n.get("log.current.url", request.url()));
         if (level == JCurlLevelLog.HEADERS || level == JCurlLevelLog.ALL) {
             Headers headers = request.headers();
             for (int i = 0, count = headers.size(); i < count; i++) {
-                console.log(JLogLevel.INFO,"current header is-->"+headers.name(i)+":"+headers.value(i));
+                console.log(JLogLevel.INFO, JCurlI18n.get("log.current.header", headers.name(i), headers.value(i)));
             }
             if (level == JCurlLevelLog.ALL && request.body() != null) {
                 RequestBody requestBody = request.body();
                 if (isPlaintext(requestBody.contentType())) {
                     Buffer buffer = new Buffer();
                     requestBody.writeTo(buffer);
-                    console.log(JLogLevel.INFO,"current request body is-->"+buffer.readString(UTF8));
+                    console.log(JLogLevel.INFO, JCurlI18n.get("log.current.request.body", buffer.readString(UTF8)));
                 } else {
-                    console.log(JLogLevel.INFO," [binary body omitted, content-type: {"+requestBody.contentType()+"}]");
+                    console.log(JLogLevel.INFO, JCurlI18n.get("log.binary.body.omitted", requestBody.contentType()));
                 }
             }
         }
-        console.log(JLogLevel.INFO," --> END"+request.method()+"");
+        console.log(JLogLevel.INFO, JCurlI18n.get("log.end.request", request.method()));
 
     }
     private void logResponse(Response response, long tookMs) throws IOException {
-        console.error("<-- code:" +response.code()+" message:"+response.message()+" tookMs:"+tookMs  +"-->");
+        console.error(JCurlI18n.get("log.http.response", response.code(), response.message(), tookMs));
         if (level == JCurlLevelLog.HEADERS || level == JCurlLevelLog.ALL) {
             Headers headers = response.headers();
             for (int i = 0, count = headers.size(); i < count; i++) {
-                console.log(JLogLevel.INFO,"current header is-->"+headers.name(i)+":"+headers.value(i));
+                console.log(JLogLevel.INFO, JCurlI18n.get("log.current.header", headers.name(i), headers.value(i)));
             }
             if (level == JCurlLevelLog.ALL && response.body() != null) {
                 ResponseBody responseBody = response.body();
                 if (isPlaintext(responseBody.contentType())) {
                     String bodyString = responseBody.string();
-                    console.log(JLogLevel.INFO,"current request body is-->"+bodyString);
+                    console.log(JLogLevel.INFO, JCurlI18n.get("log.current.request.body", bodyString));
                     response = response.newBuilder().body(ResponseBody.create(bodyString, responseBody.contentType())).build();
                 } else {
-                    console.log(JLogLevel.INFO," [binary body omitted, content-type: {"+responseBody.contentType()+"}]");
+                    console.log(JLogLevel.INFO, JCurlI18n.get("log.binary.body.omitted", responseBody.contentType()));
                 }
             }
         }
-        console.log(JLogLevel.INFO,"<-- END HTTP");
+        console.log(JLogLevel.INFO, JCurlI18n.get("log.end.http"));
     }
     private static boolean isPlaintext(MediaType mediaType) {
         if (mediaType == null) return false;

@@ -15,6 +15,7 @@
  */
 package com.github.paohaijiao.config;
 
+import com.github.paohaijiao.i18n.JCurlI18n;
 import lombok.Data;
 import okhttp3.Interceptor;
 
@@ -141,7 +142,7 @@ public class JQuickCurlConfig {
     public JQuickCurlConfig loadFromClasspathResource(String resourceName) throws IOException {
         try (InputStream is = getClass().getClassLoader().getResourceAsStream(resourceName)) {
             if (is == null) {
-                throw new IOException("Resource not found: " + resourceName);
+                throw new IOException(JCurlI18n.get("error.resource.notfound", resourceName));
             }
             Properties props = new Properties();
             props.load(is);
