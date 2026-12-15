@@ -23,6 +23,10 @@ import com.github.paohaijiao.model.JCredentials;
 import com.github.paohaijiao.model.JFormParam;
 import com.github.paohaijiao.model.JHeaderParam;
 import com.github.paohaijiao.model.JProxryBean;
+import com.github.paohaijiao.i18n.JCurlI18n;
+import com.github.paohaijiao.media.JDataType;
+import com.github.paohaijiao.media.MediaTypeInfo;
+import com.github.paohaijiao.model.*;
 import com.github.paohaijiao.param.JContext;
 import com.github.paohaijiao.parser.JQuickCurlLexer;
 import com.github.paohaijiao.parser.JQuickCurlParser;
@@ -63,7 +67,7 @@ public class JQuickCurlCommonVisitor extends JQuickCurlCoreVisitor {
         for (JQuickCurlParser.UrlContext urlCtx : ctx.url()) {
             this.url = visitUrl(urlCtx);
         }
-        JAssert.notNull(this.method ,"The specified httpMethod must be displayed eg -X POST|GET|DELETE|PUT etc.....");
+        JAssert.notNull(this.method ,JCurlI18n.get("error.http.method.required"));
         this.client = getOkHttpClient();
         Request.Builder builder  = new Request.Builder().url(url);
         RequestBody body=null;
@@ -105,9 +109,10 @@ public class JQuickCurlCommonVisitor extends JQuickCurlCoreVisitor {
         }
         try  {
             Response response = client.newCall(request).execute();
-            console.info("Response:"+response);
+            console.info(JCurlI18n.get("log.response.cap", response));
             if (!response.isSuccessful()){
                 console.info("Cannot request the resource");
+                System.out.println(JCurlI18n.get("msg.cannot.request.resource"));
             };
             if (StringUtils.isNotBlank(cookieJarFile)) {
                 saveCookiesToFile(response);
@@ -242,7 +247,7 @@ public class JQuickCurlCommonVisitor extends JQuickCurlCoreVisitor {
     @Override
     public String visitUserOption(JQuickCurlParser.UserOptionContext ctx) {
         JCredentials credentials= visitCredentials(ctx.credentials());
-        JAssert.notNull(credentials,"credential is null");
+        JAssert.notNull(credentials,JCurlI18n.get("error.credential.null"));
         String credentialString=Credentials.basic(credentials.getUsername(), credentials.getPassword());
         this.credential=credentialString;
         return credentialString;
@@ -363,7 +368,7 @@ public class JQuickCurlCommonVisitor extends JQuickCurlCoreVisitor {
             String url = ctx.URL().getText();
             return JStringUtils.trim(url);
         }
-        JAssert.throwNewException("invalid url");
+        JAssert.throwNewException(JCurlI18n.get("error.url.invalid"));
         return url;
     }
     @Override
@@ -386,9 +391,9 @@ public class JQuickCurlCommonVisitor extends JQuickCurlCoreVisitor {
         if(null!=ctx.IDENTIFIER()){
             key=JStringUtils.trim(ctx.IDENTIFIER().getText());
         }
-        JAssert.notNull(key,"Variable key is null");
+        JAssert.notNull(key,JCurlI18n.get("error.variable.key.null"));
         Object value= this.context.get(key);
-        JAssert.notNull(value,"Variable value is not null");
+        JAssert.notNull(value,JCurlI18n.get("error.variable.value.null"));
         return value.toString();//curl only support string
     }
     @Override
