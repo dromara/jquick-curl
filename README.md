@@ -33,7 +33,7 @@
 ⭐ This project is included in the [Awesome Java](https://github.com/akullpp/awesome-java) list.
 
 <p align="center">
-  <img src="src/main/resources/static/jquick-curl-demo.svg" width="880" alt="jquick-curl demo: curl commands in XML → variable substitution → if conditions → JSON POST → response → annotation-free Java interface" />
+  <img src="src/main/resources/static/jquick-curl-demo.gif" width="880" alt="jquick-curl demo: add Maven dependency → create a GET request → add headers and parameters → send the request → show response status and body" />
 </p>
 
 ## Features
